@@ -1,6 +1,7 @@
 package io.github.tjoy0314.actplanner;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.WindowInsets;
 import android.webkit.*;
@@ -8,6 +9,25 @@ import java.io.IOException;
 
 public final class MainActivity extends Activity {
     private WebView editor;
+
+    private final class ShareBridge {
+        @JavascriptInterface public boolean shareCode(String code) {
+            // Leave room for the chooser and parcel overhead in the Binder transaction.
+            if (code == null || code.length() > 100000 || !code.matches("#/data:[A-Za-z0-9_-]+"))
+                return false;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                Intent send = new Intent(Intent.ACTION_SEND)
+                        .setType("text/plain").putExtra(Intent.EXTRA_TEXT, code);
+                try {
+                    startActivity(Intent.createChooser(send, "프로젝트 코드 공유"));
+                } catch (RuntimeException unavailable) {
+                    editor.evaluateJavascript("showCopyDialog(" + org.json.JSONObject.quote(code) + ")", null);
+                }
+            });
+            return true;
+        }
+    }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -35,6 +55,7 @@ public final class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
+        editor.addJavascriptInterface(new ShareBridge(), "ActPlanner");
         editor.setWebChromeClient(new WebChromeClient());
         editor.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {

@@ -122,9 +122,27 @@ function scheduleDraft() {
   clearTimeout(draftTimer);
   draftTimer = setTimeout(() => storeProject("draft"), 300);
 }
+let noticeTimer;
+function notifyUser(message, error = false) {
+  const notice = el("notice");
+  clearTimeout(noticeTimer);
+  notice.classList.toggle("error", error);
+  notice.textContent = message;
+  notice.hidden = false;
+  noticeTimer = setTimeout(() => notice.hidden = true, error ? 5000 : 2300);
+}
+function openRestore() {
+  restoreError("");
+  el("notice").hidden = true;
+  el("restore").showModal();
+}
+function restoreError(message) {
+  el("restore-error").textContent = message;
+}
 function saveToLocalStorage() {
   storeProject("draft");
-  if (!storeProject("stageSimulatorData")) alert("저장 공간을 확인하세요.");
+  if (storeProject("stageSimulatorData")) notifyUser("프로젝트를 저장했어요.");
+  else notifyUser("저장하지 못했어요. 저장 공간을 확인해 주세요.", true);
 }
 document
   .querySelectorAll(".project-info input")
@@ -168,14 +186,14 @@ function loadInitial() {
     currentSceneId = appData.acts[0]?.scenes[0]?.id ?? null;
     return true;
   } catch {
-    alert("프로젝트를 열 수 없습니다. 불러오기에서 저장본을 확인하세요.");
+    notifyUser("프로젝트를 열 수 없어요. 불러오기에서 저장본을 확인해 주세요.", true);
     return false;
   }
 }
 function restoreProject(key) {
   try {
-    const raw = key ? localStorage.getItem(key) : el("code").value;
-    if (!raw) return alert("저장본이나 공유 코드가 없습니다.");
+    const raw = key ? localStorage.getItem(key) : el("code").value.trim();
+    if (!raw) return restoreError(key ? "이 기기에 해당 저장본이 없어요." : "공유 코드나 링크를 붙여넣어 주세요.");
     const next = key ? validateProject(JSON.parse(raw)) : decodeProject(raw);
     if (playIntervalId) togglePlay();
     saveState();
@@ -187,9 +205,15 @@ function restoreProject(key) {
     fitStage();
     el("restore").close();
     el("code").value = "";
+    notifyUser("프로젝트를 불러왔어요.");
   } catch {
-    alert("저장본 또는 코드를 확인하세요.");
+    restoreError(key ? "저장본을 열 수 없어요." : "코드나 링크가 올바른지 확인해 주세요.");
   }
+}
+function showCopyDialog(value) {
+  el("copy-value").value = value;
+  el("copy-dialog").showModal();
+  el("copy-value").select();
 }
 async function shareData() {
   syncHeaderToData();
@@ -199,6 +223,10 @@ async function shareData() {
       .replaceAll("+", "-")
       .replaceAll("/", "_")
       .replace(/=+$/, "");
+  if (window.ActPlanner?.shareCode) {
+    if (!window.ActPlanner.shareCode(code)) showCopyDialog(code);
+    return;
+  }
   const value =
     location.protocol === "https:" &&
     location.hostname !== "appassets.androidplatform.net"
@@ -206,8 +234,8 @@ async function shareData() {
       : code;
   try {
     await navigator.clipboard.writeText(value);
-    alert("복사했습니다. 불러오기에서 붙여넣으세요.");
+    notifyUser(value === code ? "공유 코드를 복사했어요." : "공유 링크를 복사했어요.");
   } catch {
-    prompt("공유 코드를 복사하세요.", value);
+    showCopyDialog(value);
   }
 }

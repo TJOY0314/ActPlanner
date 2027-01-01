@@ -53,7 +53,7 @@
         </button>
         <button
           class="btn"
-          onclick="document.getElementById('restore').showModal()"
+          onclick="openRestore()"
         >
           불러오기
         </button>
@@ -61,19 +61,30 @@
       </div>
     </header>
 
-    <dialog id="restore">
-      <h2>프로젝트 불러오기</h2>
-      <button class="btn" onclick="restoreProject('stageSimulatorData')">
-        직접 저장한 버전
+    <div id="notice" role="status" hidden></div>
+    <dialog id="restore" aria-labelledby="restore-title">
+      <h2 id="restore-title">프로젝트 불러오기</h2>
+      <button class="source" onclick="restoreProject('stageSimulatorData')">
+        <span aria-hidden="true">↓</span>직접 저장한 버전
       </button>
-      <button class="btn" onclick="restoreProject('draft')">
-        최근 자동 저장본
+      <button class="source" onclick="restoreProject('draft')">
+        <span aria-hidden="true">↶</span>최근 자동 저장본
       </button>
-      <textarea id="code" placeholder="공유 코드 또는 링크 붙여넣기"></textarea>
-      <button class="btn btn-primary" onclick="restoreProject()">
-        코드 열기
-      </button>
-      <button class="btn" onclick="this.closest('dialog').close()">취소</button>
+      <label for="code">공유 코드 또는 링크</label>
+      <textarea id="code" spellcheck="false" placeholder="여기에 붙여넣으세요" oninput="restoreError('')"></textarea>
+      <p id="restore-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="btn" onclick="this.closest('dialog').close()">취소</button>
+        <button class="btn btn-primary" onclick="restoreProject()">코드 열기</button>
+      </div>
+    </dialog>
+    <dialog id="copy-dialog" aria-labelledby="copy-title">
+      <h2 id="copy-title">공유 코드 복사</h2>
+      <p>아래 내용을 복사해 다른 앱에 붙여넣으세요.</p>
+      <textarea id="copy-value" aria-label="공유 코드" readonly onclick="this.select()"></textarea>
+      <div class="dialog-actions">
+        <button class="btn btn-primary" onclick="this.closest('dialog').close()">닫기</button>
+      </div>
     </dialog>
     <main>
       <button

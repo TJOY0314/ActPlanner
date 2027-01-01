@@ -700,3 +700,76 @@ dialog textarea {
     padding: 12px 5px;
   }
 }
+dialog {
+  box-shadow: 0 18px 60px #10234138;
+  border-radius: 20px;
+  max-height: 92dvh;
+  font-size: 14px;
+}
+dialog h2 { border: 0; padding: 0; }
+dialog .source {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px 14px;
+  background: #f5f8ff;
+  border: 1px solid #dbe5fc;
+  border-radius: 12px;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.source span {
+  background: #e1eaff;
+  color: var(--primary);
+  font-size: 20px;
+  width: 32px;
+  line-height: 32px;
+  border-radius: 10px;
+}
+.source::after { content: "\203a"; margin-left: auto; color: var(--primary); font-size: 20px; }
+.source:active { background: #e1eaff; }
+dialog label { display: block; margin-top: 20px; font-weight: 600; }
+dialog textarea {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 8px 0 0;
+  font-size: 16px;
+  resize: vertical;
+}
+dialog textarea:focus { outline: 2px solid var(--primary); }
+.dialog-actions { display: flex; gap: 8px; margin-top: 16px; }
+.dialog-actions .btn { min-height: 44px; flex: 1; font-size: 14px; }
+#restore-error:not(:empty) { margin-top: 8px; color: #b32637; }
+#notice:not([hidden]) {
+  position: fixed;
+  z-index: 10000;
+  bottom: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: 90vw;
+  padding: 12px 18px;
+  border-radius: 16px;
+  color: white;
+  background: #192b46;
+  box-shadow: 0 6px 24px #10234133;
+  font-size: 14px;
+  pointer-events: none;
+}
+#notice::before {
+  content: "\2713";
+  background: #70f5d4;
+  color: #192b46;
+  text-align: center;
+  flex: 0 0 22px;
+  line-height: 22px;
+  border-radius: 50%;
+  font-weight: bold;
+}
+#notice.error::before { content: "!"; background: #ffbd55; }

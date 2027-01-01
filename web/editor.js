@@ -286,6 +286,7 @@ function setupEventListeners() {
     .addEventListener("change", syncHeaderToData);
 
   document.addEventListener("keydown", (e) => {
+    if (document.querySelector("dialog[open]")) return;
     if (e.ctrlKey && e.shiftKey && (e.key === "z" || e.key === "Z")) {
       e.preventDefault();
       redo();

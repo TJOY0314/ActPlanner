@@ -63,6 +63,34 @@ async function run() {
       }),
       true,
     );
+    await page.click('[onclick="saveToLocalStorage()"]');
+    assert(await page.isVisible("#notice"));
+    await page.click('[onclick="openRestore()"]');
+    await page.fill("#code", "invalid");
+    await page.click('[onclick="restoreProject()"]');
+    assert(await page.isVisible("#restore-error"));
+    await page.locator("#restore .source").first().click();
+    assert(!(await page.isVisible("#restore")));
+    assert(await page.isVisible("#notice"));
+    await page.evaluate(() => {
+      window.ActPlanner = {
+        shareCode(code) {
+          window.sharedCode = code;
+          return true;
+        },
+      };
+    });
+    await page.click('[onclick="shareData()"]');
+    const shared = await page.evaluate(() => window.sharedCode);
+    assert.match(shared, /^#\/data:[\w-]+$/);
+    await page.click('[onclick="openRestore()"]');
+    await page.fill("#code", shared);
+    await page.click('[onclick="restoreProject()"]');
+    assert(!(await page.isVisible("#restore")));
+    await page.evaluate(() => window.ActPlanner.shareCode = () => false);
+    await page.click('[onclick="shareData()"]');
+    assert(await page.isVisible("#copy-dialog"));
+    assert.match(await page.inputValue("#copy-value"), /^#\/data:/);
     assert.deepEqual(errors, []);
     console.log("PASS");
   } finally {
