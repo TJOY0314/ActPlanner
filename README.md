@@ -14,6 +14,8 @@
 
 ## Android
 
+[테스트용 APK 다운로드](https://github.com/TJOY0314/ActPlanner/raw/main/apk/ActPlanner-debug.apk) · [Android 소스 코드](android/)
+
 Android Studio에서 `android/`를 열고 SDK 36과 JDK 17 이상을 사용합니다. Android 8.0 이상과 최신 Android System WebView가 필요합니다. 빌드 시 공통 웹 파일이 APK에 포함됩니다. 앱은 인터넷 권한을 요청하지 않습니다.
 
 Windows에서 `cd android` 후 `.\gradlew.bat assembleDebug`를 실행하면 `build/outputs/apk/debug/ActPlanner-debug.apk`가 생성됩니다. 디버그 APK는 테스트용입니다.
