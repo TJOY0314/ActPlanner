@@ -47,34 +47,15 @@ function generateId() {
   return Math.random().toString(36).substr(2, 9);
 }
 
-function toggleLeftPanel() {
-  const panel = document.getElementById("left-panel");
-  const toggleBtn = document.getElementById("left-panel-toggle");
-  panel.classList.toggle("panel-open");
-  toggleBtn.classList.toggle("open");
-  toggleBtn.innerText = panel.classList.contains("panel-open")
-    ? "◀ 닫기"
-    : "막/장 ▶";
-  if (panel.classList.contains("panel-open")) {
-    document.getElementById("right-panel").classList.remove("panel-open");
-    document.getElementById("right-panel-toggle").classList.remove("open");
-    document.getElementById("right-panel-toggle").innerText = "◀ 인물";
-  }
-}
-
-function toggleRightPanel() {
-  const panel = document.getElementById("right-panel");
-  const toggleBtn = document.getElementById("right-panel-toggle");
-  panel.classList.toggle("panel-open");
-  toggleBtn.classList.toggle("open");
-  toggleBtn.innerText = panel.classList.contains("panel-open")
-    ? "닫기 ▶"
-    : "◀ 인물";
-  if (panel.classList.contains("panel-open")) {
-    document.getElementById("left-panel").classList.remove("panel-open");
-    document.getElementById("left-panel-toggle").classList.remove("open");
-    document.getElementById("left-panel-toggle").innerText = "막/장 ▶";
-  }
+function togglePanel(side) {
+  const panel = document.getElementById(side + "-panel");
+  const button = document.getElementById(panel.id + "-toggle");
+  const open = panel.classList.toggle("panel-open");
+  button.classList.toggle("open", open);
+  button.setAttribute("aria-expanded", String(open));
+  button.innerText = open ? button.dataset.close : button.dataset.open;
+  panel.parentElement.classList.toggle("both-open",
+    document.querySelectorAll(".side-panel.panel-open").length === 2);
 }
 
 function updateHeaderInputs() {

@@ -15,6 +15,20 @@ async function run() {
       await d.dismiss();
     });
     await page.goto(pathToFileURL("index.html").href);
+    for (const width of [1100, 360]) {
+      await page.setViewportSize({ width, height: 740 });
+      await page.click("#left-panel-toggle");
+      await page.click("#right-panel-toggle");
+      await page.waitForTimeout(350);
+      assert.equal(await page.locator(".side-panel.panel-open").count(), 2);
+      const left = await page.locator("#left-panel").boundingBox();
+      const right = await page.locator("#right-panel").boundingBox();
+      assert(left.x + left.width <= right.x || left.y + left.height <= right.y);
+      await page.click("#left-panel-toggle");
+      assert.equal(await page.locator("#right-panel.panel-open").count(), 1);
+      await page.click("#right-panel-toggle");
+      await page.waitForTimeout(350);
+    }
     await page.fill("#project-name", "겨울 공연");
     await page.evaluate(() => {
       el("new-char-name").value = "<b>주연</b>";

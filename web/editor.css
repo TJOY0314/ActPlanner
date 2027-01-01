@@ -109,8 +109,8 @@ main {
   z-index: 100;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
-  width: 320px;
-  max-width: 85%;
+  width: min(320px, calc(100% - 80px));
+  max-width: calc(100% - 80px);
 }
 #left-panel {
   left: 0;
@@ -186,7 +186,7 @@ main {
   border-radius: 0 12px 12px 0;
 }
 #left-panel-toggle.open {
-  left: 320px;
+  left: min(320px, calc(100% - 80px));
 }
 
 #right-panel-toggle {
@@ -194,7 +194,7 @@ main {
   border-radius: 12px 0 0 12px;
 }
 #right-panel-toggle.open {
-  right: 320px;
+  right: min(320px, calc(100% - 80px));
 }
 
 /* Panels & Lists */
@@ -684,5 +684,19 @@ dialog textarea {
   .panel-toggle {
     padding: 12px 5px;
     writing-mode: vertical-rl;
+  }
+}
+
+@media (max-width: 820px) {
+  main.both-open .side-panel {
+    height: 50%;
+    padding: 12px;
+  }
+  main.both-open #right-panel { top: 50%; }
+  main.both-open #left-panel-toggle { top: 25%; }
+  main.both-open #right-panel-toggle { top: 75%; }
+  .panel-toggle {
+    writing-mode: vertical-rl;
+    padding: 12px 5px;
   }
 }

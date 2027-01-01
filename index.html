@@ -6,6 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
+    <link rel="icon" href="web/icon.svg" />
     <title>연극 동선 편집기</title>
     <script src="vendor/dist/pako.min.js"></script>
     <link rel="stylesheet" href="web/editor.css" />
@@ -78,7 +79,10 @@
       <button
         id="left-panel-toggle"
         class="panel-toggle left-toggle"
-        onclick="toggleLeftPanel()"
+        onclick="togglePanel('left')"
+        aria-expanded="false"
+        data-open="막/장 ▶"
+        data-close="◀ 닫기"
       >
         막/장 ▶
       </button>
@@ -253,7 +257,10 @@
       <button
         id="right-panel-toggle"
         class="panel-toggle right-toggle"
-        onclick="toggleRightPanel()"
+        onclick="togglePanel('right')"
+        aria-expanded="false"
+        data-open="◀ 인물"
+        data-close="닫기 ▶"
       >
         ◀ 인물
       </button>
