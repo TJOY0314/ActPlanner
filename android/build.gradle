@@ -1,0 +1,23 @@
+plugins {
+    id 'com.android.application' version '9.0.1'
+}
+
+def bundleWeb = tasks.register('bundleWeb', Sync) {
+    from('..') {
+        include 'index.html', 'web/**', 'vendor/**'
+    }
+    into layout.buildDirectory.dir('generated/editor')
+}
+
+android {
+    namespace 'io.github.tjoy0314.actplanner'
+    compileSdk 36
+    defaultConfig {
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    sourceSets.main.assets.srcDir('build/generated/editor')
+}
+tasks.named('preBuild').configure { dependsOn bundleWeb }

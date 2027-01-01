@@ -1,0 +1,688 @@
+:root {
+  --primary: #4a90e2;
+  --danger: #ff4757;
+  --bg-color: #f5f7fa;
+  --panel-bg: #ffffff;
+  --border: #dcdde1;
+  --grid-size: 40px;
+  --border-radius: 12px;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Pretendard", sans-serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--bg-color);
+  color: #333;
+  overflow: hidden;
+}
+
+/* Header - 가로 폭에 맞춰 비율 자동 조절 (줄바꿈/숨김 없음) */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 15px;
+  background: var(--panel-bg);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  z-index: 10;
+  flex-wrap: nowrap;
+  width: 100%;
+  gap: 10px;
+}
+
+/* Project Info (Name & Version) */
+.project-info {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 1;
+  min-width: 0;
+}
+.project-info h1 {
+  font-size: 1.3rem;
+}
+.project-info input {
+  border: 1px solid transparent;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+  background: transparent;
+  transition: all 0.2s;
+  font-size: 1rem;
+  color: #333;
+  min-width: 0;
+}
+.project-info input:hover {
+  background: #f0f2f5;
+}
+.project-info input:focus {
+  border: 1px solid var(--primary);
+  outline: none;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+}
+#project-name {
+  width: 180px;
+  flex-shrink: 1;
+}
+#project-version {
+  width: 60px;
+  color: #636e72;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.top-controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Main Layout */
+main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Side Panels - Always Drawer Mode */
+.side-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  height: 100%;
+  background: var(--panel-bg);
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  overflow-y: auto;
+  z-index: 100;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+  width: 320px;
+  max-width: 85%;
+}
+#left-panel {
+  left: 0;
+  transform: translateX(-100%);
+}
+#right-panel {
+  right: 0;
+  transform: translateX(100%);
+}
+
+#left-panel.panel-open {
+  transform: translateX(0);
+}
+#right-panel.panel-open {
+  transform: translateX(0);
+}
+
+/* Center Stage - 스크롤 및 드래그 패닝 설정 */
+.center-stage {
+  display: block;
+  position: relative;
+  overflow: auto;
+  background: #e8ecf1;
+  padding: 40px;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+/* 명시적인 스크롤바 디자인 (하단/우측) */
+.center-stage::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+.center-stage::-webkit-scrollbar-track {
+  background: #dcdde1;
+  border-radius: 8px;
+}
+.center-stage::-webkit-scrollbar-thumb {
+  background: #7f8fa6;
+  border-radius: 8px;
+  border: 3px solid #dcdde1;
+}
+.center-stage::-webkit-scrollbar-thumb:hover {
+  background: #353b48;
+}
+
+/* Panel Toggle Buttons - 서랍 끝단에 고정되어 함께 이동 */
+.panel-toggle {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 101;
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 20px 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  font-weight: bold;
+  font-size: 0.85rem;
+  transition:
+    left 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    right 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    background 0.2s;
+}
+.panel-toggle:hover {
+  background: #357abd;
+}
+
+#left-panel-toggle {
+  left: 0;
+  border-radius: 0 12px 12px 0;
+}
+#left-panel-toggle.open {
+  left: 320px;
+}
+
+#right-panel-toggle {
+  right: 0;
+  border-radius: 12px 0 0 12px;
+}
+#right-panel-toggle.open {
+  right: 320px;
+}
+
+/* Panels & Lists */
+h2 {
+  font-size: 1.1rem;
+  margin-bottom: 15px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--border);
+}
+.list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.item-card {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  transition: all 0.2s ease;
+}
+.item-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+.item-card.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.3);
+}
+
+.act-card {
+  font-weight: bold;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+.act-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 5px;
+}
+.scene-card {
+  margin-left: 20px;
+  font-size: 0.9em;
+  background: #f8f9fa;
+}
+.scene-card::before {
+  content: "└";
+  color: #aaa;
+  margin-right: 5px;
+}
+
+.char-item-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+.char-color-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.edit-input {
+  width: 80px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* Buttons */
+.btn {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background: #e0e6ed;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 1;
+}
+.btn:hover {
+  background: #d1d8e0;
+}
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+.btn-primary:hover {
+  background: #357abd;
+}
+.btn-success {
+  background: #2ed573;
+  color: white;
+}
+.btn-success:hover {
+  background: #26b963;
+}
+.btn-danger {
+  color: var(--danger);
+  background: transparent;
+}
+.btn-danger:hover {
+  background: #ffeaa7;
+}
+.btn-icon {
+  padding: 4px;
+  font-size: 0.8rem;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-icon:hover {
+  background: #eee;
+}
+
+/* Stage & Grid */
+.stage-controls {
+  position: fixed;
+  top: 75px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 8px 12px;
+  border-radius: var(--border-radius);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+  z-index: 50;
+  backdrop-filter: blur(5px);
+  flex-wrap: nowrap;
+  justify-content: center;
+}
+.stage-controls label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.stage-controls input,
+.stage-controls select {
+  padding: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+
+#stage-container {
+  position: relative;
+  margin: 0 auto;
+  transform-origin: top left;
+  transition:
+    width 0.1s,
+    height 0.1s;
+  margin-top: 50px;
+}
+
+.stage-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: #fff;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  border: 2px solid #ccc;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  transform-origin: top left;
+  transition: transform 0.1s ease-out;
+  touch-action: none;
+}
+.grid-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.interaction-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* Characters on Stage */
+.char-marker {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: white;
+  cursor: pointer;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+  z-index: 20;
+  transition:
+    left 0.4s cubic-bezier(0.25, 1, 0.5, 1),
+    top 0.4s cubic-bezier(0.25, 1, 0.5, 1),
+    opacity 0.3s ease;
+}
+.char-marker.selected {
+  box-shadow:
+    0 0 0 3px rgba(255, 59, 48, 0.8),
+    0 4px 10px rgba(0, 0, 0, 0.3);
+  z-index: 25;
+}
+
+/* Speech Bubble & Object Action Panel */
+.speech-bubble {
+  position: absolute;
+  bottom: 130%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  border: 2px solid #333;
+  border-radius: var(--border-radius);
+  padding: 12px;
+  width: 220px;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+  z-index: 30;
+  display: none;
+  color: #333;
+  cursor: default;
+}
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -8px;
+  border-width: 8px;
+  border-style: solid;
+  border-color: #333 transparent transparent transparent;
+}
+.speech-bubble textarea {
+  width: 100%;
+  height: 50px;
+  resize: none;
+  margin-bottom: 8px;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px;
+  font-size: 0.85rem;
+}
+.speech-bubble textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+.speech-bubble.active {
+  display: block;
+}
+
+.bubble-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Curtain Floating Toolbar */
+.curtain-toolbar {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 12px));
+  background: white;
+  border: 2px solid #333;
+  border-radius: var(--border-radius);
+  padding: 12px;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+  z-index: 30;
+  display: none;
+  text-align: center;
+  width: 200px;
+  color: #333;
+  cursor: default;
+}
+.curtain-toolbar::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -8px;
+  border-width: 8px;
+  border-style: solid;
+  border-color: #333 transparent transparent transparent;
+}
+.curtain-toolbar.active {
+  display: block;
+}
+
+.mini-bubble {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  background: white;
+  border: 2px solid #333;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: none;
+  cursor: pointer;
+  font-size: 11px;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+.char-marker.has-note .mini-bubble {
+  display: flex;
+}
+
+/* Bottom Controls - 가로 폭 비율에 맞춰 자동 조절 */
+footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: var(--panel-bg);
+  padding: 8px 15px;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+
+.play-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  justify-content: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.control-btns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+.control-btns button {
+  font-size: 0.9rem;
+  padding: 6px 15px;
+  border-radius: 30px;
+}
+#btn-prev,
+#btn-next {
+  padding: 6px 12px;
+}
+
+.helper-text {
+  font-size: 0.8rem;
+  color: #7f8fa6;
+  margin-top: 15px;
+  line-height: 1.5;
+  background: #f8f9fa;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  #project-name {
+    width: 110px;
+  }
+  .stage-controls {
+    top: 65px;
+    padding: 6px 8px;
+  }
+}
+
+:root {
+  --primary: #315bcc;
+  --border: #d6dfea;
+}
+body {
+  color: #192b46;
+}
+main {
+  min-height: 0;
+}
+#status {
+  font-size: 11px;
+  color: #256451;
+  white-space: nowrap;
+}
+dialog {
+  margin: auto;
+  padding: 20px;
+  border: none;
+  border-radius: 14px;
+  width: min(92%, 390px);
+  color: inherit;
+}
+dialog::backdrop {
+  background: #10234170;
+}
+dialog textarea {
+  display: block;
+  width: 100%;
+  margin: 14px 0;
+  padding: 10px;
+  min-height: 80px;
+}
+#zoom-indicator {
+  border: 0;
+  cursor: pointer;
+}
+.act-header span,
+.char-item-content span {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  header {
+    flex-direction: column;
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  .project-info,
+  .top-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #project-name {
+    flex: 1;
+  }
+  .stage-controls {
+    top: 94px;
+    gap: 4px;
+    width: 98%;
+    padding: 6px 2px;
+  }
+  .stage-controls select {
+    min-width: 0;
+    max-width: 108px;
+  }
+  .center-stage {
+    padding: 60px 12px;
+  }
+  footer {
+    padding: 6px 3px;
+    gap: 2px;
+  }
+  footer .btn,
+  .top-controls .btn {
+    padding: 7px 6px;
+    font-size: 12px;
+    min-height: 36px;
+  }
+  .play-controls {
+    gap: 4px;
+  }
+  .panel-toggle {
+    padding: 12px 5px;
+    writing-mode: vertical-rl;
+  }
+}
